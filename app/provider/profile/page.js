@@ -1,4 +1,4 @@
-c"use client";
+"use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
@@ -582,8 +582,8 @@ export default function ProviderProfilePage() {
                     : "Click to change profile photo"
                 }
                 className={`relative h-20 w-20 sm:h-24 sm:w-24 rounded-2xl overflow-hidden border-2 ${uploadedPhotoUrl
-                    ? "border-amber-400 ring-4 ring-amber-100"
-                    : "border-emerald-600/30 shadow-md"
+                  ? "border-amber-400 ring-4 ring-amber-100"
+                  : "border-emerald-600/30 shadow-md"
                   } bg-slate-100 cursor-pointer transition-all duration-200 hover:scale-[1.02] shadow-sm`}
               >
                 {photoPreview ? (
@@ -903,14 +903,14 @@ export default function ProviderProfilePage() {
             {formData.base_address && (
               <div
                 className={`p-3.5 rounded-xl bg-white border ${isLocationDirty
-                    ? "border-amber-300 ring-2 ring-amber-100"
-                    : "border-emerald-200"
+                  ? "border-amber-300 ring-2 ring-amber-100"
+                  : "border-emerald-200"
                   } flex items-start gap-3 shadow-2xs mt-2.5`}
               >
                 <div
                   className={`w-8 h-8 rounded-lg ${isLocationDirty
-                      ? "bg-amber-100 text-amber-700"
-                      : "bg-emerald-100 text-[#00695C]"
+                    ? "bg-amber-100 text-amber-700"
+                    : "bg-emerald-100 text-[#00695C]"
                     } flex items-center justify-center shrink-0 mt-0.5`}
                 >
                   <CheckCircle2 size={18} />
@@ -950,8 +950,8 @@ export default function ProviderProfilePage() {
                 disabled={isUpdatingSmartphone}
                 onClick={() => handleSmartphoneChange(true)}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${formData.has_smartphone
-                    ? "bg-[#00695C] text-white shadow-xs"
-                    : "bg-white border border-slate-200 text-slate-600"
+                  ? "bg-[#00695C] text-white shadow-xs"
+                  : "bg-white border border-slate-200 text-slate-600"
                   }`}
               >
                 {c.yes}
@@ -961,8 +961,8 @@ export default function ProviderProfilePage() {
                 disabled={isUpdatingSmartphone}
                 onClick={() => handleSmartphoneChange(false)}
                 className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${!formData.has_smartphone
-                    ? "bg-[#00695C] text-white shadow-xs"
-                    : "bg-white border border-slate-200 text-slate-600"
+                  ? "bg-[#00695C] text-white shadow-xs"
+                  : "bg-white border border-slate-200 text-slate-600"
                   }`}
               >
                 {c.no}
