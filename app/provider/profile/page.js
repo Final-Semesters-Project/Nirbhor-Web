@@ -204,6 +204,11 @@ export default function ProviderProfilePage() {
 
   // Handle Profile Photo Selection & Instant Cloudinary Upload
   const handlePhotoChange = async (e) => {
+    const currentVerificationStatus = userData?.verification_status || "not_initiated";
+    if (currentVerificationStatus === "pending" || currentVerificationStatus === "approved") {
+      return;
+    }
+
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -531,6 +536,7 @@ export default function ProviderProfilePage() {
 
   const verificationStatus = userData?.verification_status || "not_initiated";
   const verificationLevel = userData?.verification_level || "basic";
+  const isPhotoLocked = verificationStatus === "pending" || verificationStatus === "approved";
 
   return (
     <div className="min-h-screen bg-[#F1F5F5] pb-24 pt-6 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
@@ -568,22 +574,25 @@ export default function ProviderProfilePage() {
               ref={fileInputRef}
               onChange={handlePhotoChange}
               accept="image/*"
+              disabled={isPhotoLocked || isUploadingPhoto}
               className="hidden"
             />
 
-            {/* Clickable Profile Avatar with Upload Hover & Status */}
+            {/* Profile Avatar (clickable to upload only when not locked by verification) */}
             <div className="relative group shrink-0">
               <div
-                onClick={() => !isUploadingPhoto && fileInputRef.current?.click()}
+                onClick={() => !isPhotoLocked && !isUploadingPhoto && fileInputRef.current?.click()}
                 title={
-                  language === "bn"
-                    ? "প্রোফাইল ছবি পরিবর্তন করতে ক্লিক করুন"
-                    : "Click to change profile photo"
+                  isPhotoLocked
+                    ? undefined
+                    : language === "bn"
+                      ? "প্রোফাইল ছবি পরিবর্তন করতে ক্লিক করুন"
+                      : "Click to change profile photo"
                 }
                 className={`relative h-20 w-20 sm:h-24 sm:w-24 rounded-2xl overflow-hidden border-2 ${uploadedPhotoUrl
                   ? "border-amber-400 ring-4 ring-amber-100"
                   : "border-emerald-600/30 shadow-md"
-                  } bg-slate-100 cursor-pointer transition-all duration-200 hover:scale-[1.02] shadow-sm`}
+                  } bg-slate-100 ${isPhotoLocked ? "" : "cursor-pointer hover:scale-[1.02]"} transition-all duration-200 shadow-sm`}
               >
                 {photoPreview ? (
                   <img
@@ -606,7 +615,7 @@ export default function ProviderProfilePage() {
                         (language === "bn" ? "আপলোড হচ্ছে..." : "Uploading...")}
                     </span>
                   </div>
-                ) : (
+                ) : !isPhotoLocked ? (
                   /* Hover overlay on desktop */
                   <div className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white z-10">
                     <Camera size={20} className="mb-0.5" />
@@ -614,22 +623,24 @@ export default function ProviderProfilePage() {
                       {language === "bn" ? "পরিবর্তন" : "Change"}
                     </span>
                   </div>
-                )}
+                ) : null}
               </div>
 
               {/* Camera Trigger Action Pill (Bottom Left Badge) */}
-              <button
-                type="button"
-                disabled={isUploadingPhoto}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  fileInputRef.current?.click();
-                }}
-                title={language === "bn" ? "ছবি নির্বাচন করুন" : "Pick new photo"}
-                className="absolute -bottom-1 -left-1 flex h-7 w-7 items-center justify-center rounded-xl bg-white text-slate-700 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-[#00695C] transition-all cursor-pointer z-20"
-              >
-                <Camera size={14} className="text-[#00695C]" />
-              </button>
+              {!isPhotoLocked && (
+                <button
+                  type="button"
+                  disabled={isUploadingPhoto}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fileInputRef.current?.click();
+                  }}
+                  title={language === "bn" ? "ছবি নির্বাচন করুন" : "Pick new photo"}
+                  className="absolute -bottom-1 -left-1 flex h-7 w-7 items-center justify-center rounded-xl bg-white text-slate-700 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-[#00695C] transition-all cursor-pointer z-20"
+                >
+                  <Camera size={14} className="text-[#00695C]" />
+                </button>
+              )}
             </div>
 
             <div>
@@ -687,24 +698,26 @@ export default function ProviderProfilePage() {
                 )}
               </div>
 
-              {/* Text button to change photo for direct accessibility */}
-              <button
-                type="button"
-                disabled={isUploadingPhoto}
-                onClick={() => fileInputRef.current?.click()}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#00695C] hover:text-[#005247] hover:underline cursor-pointer disabled:opacity-50"
-              >
-                <Camera size={13} />
-                <span>
-                  {userData?.photo_url || photoPreview
-                    ? language === "bn"
-                      ? "প্রোফাইল ছবি পরিবর্তন করুন"
-                      : "Change Profile Photo"
-                    : language === "bn"
-                      ? "প্রোফাইল ছবি আপলোড করুন"
-                      : "Upload Profile Photo"}
-                </span>
-              </button>
+              {/* Text button to change photo for direct accessibility (hidden when verification locked) */}
+              {!isPhotoLocked && (
+                <button
+                  type="button"
+                  disabled={isUploadingPhoto}
+                  onClick={() => fileInputRef.current?.click()}
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#00695C] hover:text-[#005247] hover:underline cursor-pointer disabled:opacity-50"
+                >
+                  <Camera size={13} />
+                  <span>
+                    {userData?.photo_url || photoPreview
+                      ? language === "bn"
+                        ? "প্রোফাইল ছবি পরিবর্তন করুন"
+                        : "Change Profile Photo"
+                      : language === "bn"
+                        ? "প্রোফাইল ছবি আপলোড করুন"
+                        : "Upload Profile Photo"}
+                  </span>
+                </button>
+              )}
             </div>
           </div>
         </div>
