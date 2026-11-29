@@ -1,4 +1,4 @@
-"use client";
+c"use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
@@ -245,9 +245,9 @@ export default function ProviderProfilePage() {
         setUploadedPhotoPublicId(uploadRes.public_id || "");
         showToast(
           p.photoUploadedSuccess ||
-            (language === "bn"
-              ? "প্রোফাইল ছবি সফলভাবে আপলোড হয়েছে! পরিবর্তন প্রয়োগ করতে 'সংরক্ষণ করুন' বাটনে চাপ দিন।"
-              : "Profile photo uploaded! Click 'Save Changes' to update your profile."),
+          (language === "bn"
+            ? "প্রোফাইল ছবি সফলভাবে আপলোড হয়েছে! পরিবর্তন প্রয়োগ করতে 'সংরক্ষণ করুন' বাটনে চাপ দিন।"
+            : "Profile photo uploaded! Click 'Save Changes' to update your profile."),
           "success"
         );
       }
@@ -255,9 +255,9 @@ export default function ProviderProfilePage() {
       console.error("Cloudinary upload failed:", err);
       showToast(
         err.message ||
-          (language === "bn"
-            ? "ক্লাউডিনারিতে ছবি আপলোড ব্যর্থ হয়েছে।"
-            : "Failed to upload photo to Cloudinary."),
+        (language === "bn"
+          ? "ক্লাউডিনারিতে ছবি আপলোড ব্যর্থ হয়েছে।"
+          : "Failed to upload photo to Cloudinary."),
         "error"
       );
       // Revert preview back to existing photo
@@ -289,9 +289,9 @@ export default function ProviderProfilePage() {
       );
       showToast(
         res?.message ||
-          (language === "bn"
-            ? "স্মার্টফোনের তথ্য সফলভাবে আপডেট হয়েছে!"
-            : "Smartphone status updated successfully!"),
+        (language === "bn"
+          ? "স্মার্টফোনের তথ্য সফলভাবে আপডেট হয়েছে!"
+          : "Smartphone status updated successfully!"),
         "success"
       );
     } catch (err) {
@@ -299,9 +299,9 @@ export default function ProviderProfilePage() {
       setFormData((prev) => ({ ...prev, has_smartphone: prevValue }));
       showToast(
         err?.message ||
-          (language === "bn"
-            ? "স্মার্টফোনের তথ্য আপডেট ব্যর্থ হয়েছে।"
-            : "Failed to update smartphone status."),
+        (language === "bn"
+          ? "স্মার্টফোনের তথ্য আপডেট ব্যর্থ হয়েছে।"
+          : "Failed to update smartphone status."),
         "error"
       );
     } finally {
@@ -347,9 +347,9 @@ export default function ProviderProfilePage() {
     if (isUploadingPhoto) {
       showToast(
         p.photoUploadingWait ||
-          (language === "bn"
-            ? "অনুগ্রহ করে অপেক্ষা করুন, ছবি এখনও ক্লাউডিনারিতে আপলোড হচ্ছে..."
-            : "Please wait, photo is still uploading to Cloudinary..."),
+        (language === "bn"
+          ? "অনুগ্রহ করে অপেক্ষা করুন, ছবি এখনও ক্লাউডিনারিতে আপলোড হচ্ছে..."
+          : "Please wait, photo is still uploading to Cloudinary..."),
         "warning"
       );
       return;
@@ -581,11 +581,10 @@ export default function ProviderProfilePage() {
                     ? "প্রোফাইল ছবি পরিবর্তন করতে ক্লিক করুন"
                     : "Click to change profile photo"
                 }
-                className={`relative h-20 w-20 sm:h-24 sm:w-24 rounded-2xl overflow-hidden border-2 ${
-                  uploadedPhotoUrl
+                className={`relative h-20 w-20 sm:h-24 sm:w-24 rounded-2xl overflow-hidden border-2 ${uploadedPhotoUrl
                     ? "border-amber-400 ring-4 ring-amber-100"
                     : "border-emerald-600/30 shadow-md"
-                } bg-slate-100 cursor-pointer transition-all duration-200 hover:scale-[1.02] shadow-sm`}
+                  } bg-slate-100 cursor-pointer transition-all duration-200 hover:scale-[1.02] shadow-sm`}
               >
                 {photoPreview ? (
                   <img
@@ -703,8 +702,8 @@ export default function ProviderProfilePage() {
                       ? "প্রোফাইল ছবি পরিবর্তন করুন"
                       : "Change Profile Photo"
                     : language === "bn"
-                    ? "প্রোফাইল ছবি আপলোড করুন"
-                    : "Upload Profile Photo"}
+                      ? "প্রোফাইল ছবি আপলোড করুন"
+                      : "Upload Profile Photo"}
                 </span>
               </button>
             </div>
@@ -903,18 +902,16 @@ export default function ProviderProfilePage() {
             {/* Selected Location Confirmation Card */}
             {formData.base_address && (
               <div
-                className={`p-3.5 rounded-xl bg-white border ${
-                  isLocationDirty
+                className={`p-3.5 rounded-xl bg-white border ${isLocationDirty
                     ? "border-amber-300 ring-2 ring-amber-100"
                     : "border-emerald-200"
-                } flex items-start gap-3 shadow-2xs mt-2.5`}
+                  } flex items-start gap-3 shadow-2xs mt-2.5`}
               >
                 <div
-                  className={`w-8 h-8 rounded-lg ${
-                    isLocationDirty
+                  className={`w-8 h-8 rounded-lg ${isLocationDirty
                       ? "bg-amber-100 text-amber-700"
                       : "bg-emerald-100 text-[#00695C]"
-                  } flex items-center justify-center shrink-0 mt-0.5`}
+                    } flex items-center justify-center shrink-0 mt-0.5`}
                 >
                   <CheckCircle2 size={18} />
                 </div>
@@ -952,11 +949,10 @@ export default function ProviderProfilePage() {
                 type="button"
                 disabled={isUpdatingSmartphone}
                 onClick={() => handleSmartphoneChange(true)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${
-                  formData.has_smartphone
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${formData.has_smartphone
                     ? "bg-[#00695C] text-white shadow-xs"
                     : "bg-white border border-slate-200 text-slate-600"
-                }`}
+                  }`}
               >
                 {c.yes}
               </button>
@@ -964,11 +960,10 @@ export default function ProviderProfilePage() {
                 type="button"
                 disabled={isUpdatingSmartphone}
                 onClick={() => handleSmartphoneChange(false)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${
-                  !formData.has_smartphone
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${!formData.has_smartphone
                     ? "bg-[#00695C] text-white shadow-xs"
                     : "bg-white border border-slate-200 text-slate-600"
-                }`}
+                  }`}
               >
                 {c.no}
               </button>
