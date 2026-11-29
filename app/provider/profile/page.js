@@ -43,7 +43,6 @@ import {
   getAccessToken,
   clearAuthSession,
 } from "@/lib/api";
-import { pauseAuthSessionForLogout } from "@/lib/auth";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useToast } from "@/lib/ToastContext";
 import GoogleMapPickerModal from "@/components/GoogleMapPickerModal";
@@ -488,9 +487,9 @@ export default function ProviderProfilePage() {
     }
   };
 
-  // Handle Logout (preserve access_token & refresh_token in localStorage for auto-login)
+  // Handle Logout (clear access_token & refresh_token from storage)
   const handleLogout = () => {
-    pauseAuthSessionForLogout();
+    clearAuthSession();
     showToast(
       language === "bn"
         ? "সফলভাবে লগআউট সম্পন্ন হয়েছে।"

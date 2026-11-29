@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -31,14 +31,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useToast } from "@/lib/ToastContext";
-import {
-  saveAuthSession,
-  getAccessToken,
-  getRefreshToken,
-  restoreAuthSession,
-  clearAuthSession,
-  isTokenExpired,
-} from "@/lib/auth";
+import { saveAuthSession } from "@/lib/auth";
 import {
   registerProviderAccount,
   loginUser,
@@ -58,72 +51,6 @@ export default function AuthScreen({ defaultMode = "register" }) {
 
   // Tab mode: 'register' or 'login'
   const [mode, setMode] = useState(defaultMode);
-  const [isCheckingSession, setIsCheckingSession] = useState(true);
-
-  // Shared helper: restore localStorage tokens and redirect with toast if session is valid
-  const tryAutoRedirect = useCallback(
-    async (isCancelledRef = { current: false }) => {
-      restoreAuthSession();
-      const accessToken = getAccessToken();
-      const refreshToken = getRefreshToken();
-
-      if (!accessToken || !refreshToken || isTokenExpired(accessToken)) {
-        if (accessToken && isTokenExpired(accessToken)) {
-          clearAuthSession();
-        }
-        return false;
-      }
-
-      const redirectMsg = isBn ? "রিডাইরেক্ট হচ্ছে..." : "Redirecting...";
-
-      try {
-        await fetchProviderDashboard(accessToken);
-        if (!isCancelledRef.current) {
-          showToast(redirectMsg, "success", 1800);
-          router.replace("/provider/profile");
-        }
-        return true;
-      } catch (err) {
-        if (err?.status === 401 || err?.status === 403) {
-          clearAuthSession();
-          return false;
-        }
-        if (!isCancelledRef.current) {
-          showToast(redirectMsg, "success", 1800);
-          router.replace("/provider/profile");
-        }
-        return true;
-      }
-    },
-    [router, showToast, isBn]
-  );
-
-  // Auto-login redirect on mount if valid access_token & refresh_token exist in localStorage
-  useEffect(() => {
-    const isCancelledRef = { current: false };
-
-    async function checkExistingSession() {
-      if (
-        typeof window !== "undefined" &&
-        sessionStorage.getItem("manual_logout") === "1"
-      ) {
-        if (!isCancelledRef.current) {
-          setIsCheckingSession(false);
-        }
-        return;
-      }
-
-      const redirected = await tryAutoRedirect(isCancelledRef);
-      if (!redirected && !isCancelledRef.current) {
-        setIsCheckingSession(false);
-      }
-    }
-
-    checkExistingSession();
-    return () => {
-      isCancelledRef.current = true;
-    };
-  }, [tryAutoRedirect]);
 
   // 3-Step Wizard Navigation:
   // Step 1: Personal & Account Info
@@ -608,19 +535,6 @@ export default function AuthScreen({ defaultMode = "register" }) {
     ((regData.working_radius_km - 1) / (5 - 1)) * 100
   );
 
-  if (isCheckingSession) {
-    return (
-      <div className="min-h-[70vh] flex items-center justify-center px-4">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-9 w-9 animate-spin rounded-full border-4 border-[#00695C] border-t-transparent" />
-          <p className="text-xs font-semibold text-slate-500">
-            {isBn ? "অ্যাকাউন্ট যাচাই করা হচ্ছে..." : "Checking saved session..."}
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="py-6 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex items-center justify-center">
       {/* Enterprise Shell Card */}
@@ -675,7 +589,7 @@ export default function AuthScreen({ defaultMode = "register" }) {
                   <Check size={14} strokeWidth={2.5} />
                 </div>
                 <span className="font-medium">
-                  {t.hero?.perk1 || (isBn ? "১০০% যাচাইকৃত পরিচয় ও ট্রাস্ট স্কোর" : "100% Verified Identity & Trust Score")}
+                  {t.hero?.perk1 || (isBn ? "যাচাইকৃত পরিচয় ও ট্রাস্ট স্কোর" : "Verified Identity & Trust Score")}
                 </span>
               </div>
               <div className="flex items-center gap-3 text-emerald-50">
@@ -684,14 +598,6 @@ export default function AuthScreen({ defaultMode = "register" }) {
                 </div>
                 <span className="font-medium">
                   {t.hero?.perk2 || (isBn ? "আপনার নির্ধারিত পরিধির মধ্যে কাজের নিশ্চিত নোটিফিকেশন" : "Guaranteed local leads matched to your radius")}
-                </span>
-              </div>
-              <div className="flex items-center gap-3 text-emerald-50">
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">
-                  <Check size={14} strokeWidth={2.5} />
-                </div>
-                <span className="font-medium">
-                  {t.hero?.perk3 || (isBn ? "বিকাশ, নগদ ও ব্যাংকের মাধ্যমে দ্রুত পেমেন্ট উত্তোলন" : "Fast payouts via bKash, Nagad & Bank")}
                 </span>
               </div>
             </div>
@@ -746,15 +652,9 @@ export default function AuthScreen({ defaultMode = "register" }) {
               </button>
               <button
                 type="button"
-                onClick={async () => {
+                onClick={() => {
+                  setMode("login");
                   setStatusMessage(null);
-                  if (typeof window !== "undefined") {
-                    sessionStorage.removeItem("manual_logout");
-                  }
-                  const redirected = await tryAutoRedirect();
-                  if (!redirected) {
-                    setMode("login");
-                  }
                 }}
                 className={`flex-1 rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${mode === "login"
                   ? "bg-[#00695C] text-white shadow-sm"
@@ -1637,12 +1537,6 @@ export default function AuthScreen({ defaultMode = "register" }) {
                         {t.login?.passwordLabel || (isBn ? "পাসওয়ার্ড" : "Password")}
                         <span className="text-rose-500 ml-0.5">*</span>
                       </label>
-                      <Link
-                        href="/forgot-password"
-                        className="text-xs font-semibold text-[#00695C] hover:underline"
-                      >
-                        {t.login?.forgotPassword || (isBn ? "পাসওয়ার্ড ভুলে গেছেন?" : "Forgot password?")}
-                      </Link>
                     </div>
                     <div className="relative">
                       <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
