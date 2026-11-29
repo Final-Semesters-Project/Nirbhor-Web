@@ -685,39 +685,19 @@ export default function ProviderProfilePage() {
                 </div>
               )}
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-slate-500 font-medium">
-                {userData?.base_address && (
+              {userData?.base_address && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-slate-500 font-medium">
                   <span className="flex items-center gap-1 text-slate-700">
                     <MapPin size={13} className="text-[#00695C]" />
                     <span>{userData.base_address}</span>
                   </span>
-                )}
-                {userData?.phone && (
-                  <span className="font-mono text-slate-600">
-                    {userData.phone}
-                  </span>
-                )}
-              </div>
+                </div>
+              )}
 
-              {/* Text button to change photo for direct accessibility (hidden when verification locked) */}
-              {!isPhotoLocked && (
-                <button
-                  type="button"
-                  disabled={isUploadingPhoto}
-                  onClick={() => fileInputRef.current?.click()}
-                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#00695C] hover:text-[#005247] hover:underline cursor-pointer disabled:opacity-50"
-                >
-                  <Camera size={13} />
-                  <span>
-                    {userData?.photo_url || photoPreview
-                      ? language === "bn"
-                        ? "প্রোফাইল ছবি পরিবর্তন করুন"
-                        : "Change Profile Photo"
-                      : language === "bn"
-                        ? "প্রোফাইল ছবি আপলোড করুন"
-                        : "Upload Profile Photo"}
-                  </span>
-                </button>
+              {userData?.phone && (
+                <div className="mt-1.5 text-xs font-mono text-slate-600 font-medium">
+                  {userData.phone}
+                </div>
               )}
             </div>
           </div>

@@ -13,7 +13,6 @@ import {
   Plus,
   X,
   Sparkles,
-  Zap,
   Calendar,
   PhoneCall,
   Navigation,
@@ -319,13 +318,6 @@ export default function ProviderHomePage() {
                   {dashboardData?.name ? dashboardData.name.charAt(0) : "P"}
                 </div>
               )}
-              <div
-                className={`absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full text-white ring-2 ring-white shadow-sm ${
-                  isAvailable ? "bg-[#00695C]" : "bg-slate-400"
-                }`}
-              >
-                {isAvailable ? <Zap size={12} fill="currentColor" /> : <Clock size={12} />}
-              </div>
             </div>
 
             <div>
