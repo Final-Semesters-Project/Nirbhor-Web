@@ -205,7 +205,7 @@ export default function ProviderProfilePage() {
   // Handle Profile Photo Selection & Instant Cloudinary Upload
   const handlePhotoChange = async (e) => {
     const currentVerificationStatus = userData?.verification_status || "not_initiated";
-    if (currentVerificationStatus === "pending" || currentVerificationStatus === "approved") {
+    if (currentVerificationStatus === "approved") {
       return;
     }
 
@@ -536,7 +536,8 @@ export default function ProviderProfilePage() {
 
   const verificationStatus = userData?.verification_status || "not_initiated";
   const verificationLevel = userData?.verification_level || "basic";
-  const isPhotoLocked = verificationStatus === "pending" || verificationStatus === "approved";
+  // Match backend rule: profile photo is only locked once verification is approved
+  const isPhotoLocked = verificationStatus === "approved";
 
   return (
     <div className="min-h-screen bg-[#F1F5F5] pb-24 pt-6 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
