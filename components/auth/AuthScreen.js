@@ -567,7 +567,7 @@ export default function AuthScreen({ defaultMode = "register" }) {
                   {isBn ? "নির্ভর" : "Nirbhor"}
                 </span>
                 <span className="text-xs text-emerald-200 font-medium tracking-wide">
-                  Local Skill Exchange
+                  {isBn ? "লোকাল স্কিল এক্সচেঞ্জ" : "Local Skill Exchange"}
                 </span>
               </div>
             </div>
