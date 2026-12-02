@@ -35,6 +35,7 @@ import {
 import {
   fetchProviderDashboard,
   fetchUserProfileMe,
+  updateProviderAvailability,
   updateProviderWorkingRadius,
   removeProviderSkill,
   fetchProviderIncomingBookings,
@@ -64,6 +65,7 @@ export default function ProviderHomePage() {
 
   // Interactive controls
   const [isAvailable, setIsAvailable] = useState(true);
+  const [isUpdatingAvailability, setIsUpdatingAvailability] = useState(false);
 
   const [workRadius, setWorkRadius] = useState(5);
   const [lastConfirmedRadius, setLastConfirmedRadius] = useState(5);
@@ -95,9 +97,16 @@ export default function ProviderHomePage() {
 
   // 1. Initial Auth Check
   useEffect(() => {
-    const savedToken = getAccessToken();
-    setToken(savedToken);
-    setIsInitializing(false);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      const savedToken = getAccessToken();
+      setToken(savedToken);
+      setIsInitializing(false);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // 2. Fetch Dashboard & User Data
@@ -132,9 +141,16 @@ export default function ProviderHomePage() {
   );
 
   useEffect(() => {
-    if (token) {
-      loadDashboardData();
-    }
+    if (!token) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        loadDashboardData();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [token, loadDashboardData]);
 
   // 3. Fetch Active Bookings
@@ -209,16 +225,45 @@ export default function ProviderHomePage() {
   }, [token, language]);
 
   useEffect(() => {
-    if (token) {
-      if (activeTab === "active") {
+    if (!token) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) {
         loadActiveBookings(1, false);
-      } else {
         loadCompletedBookings();
       }
-    }
-  }, [token, activeTab, loadActiveBookings, loadCompletedBookings]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, loadActiveBookings, loadCompletedBookings]);
 
   // Handlers for controls
+  const handleToggleAvailability = async () => {
+    if (isUpdatingAvailability || !token) return;
+    const previous = isAvailable;
+    const nextVal = !previous;
+    setIsAvailable(nextVal);
+    setIsUpdatingAvailability(true);
+
+    try {
+      await updateProviderAvailability(nextVal, token, language);
+      showToast(nextVal ? d.statusAvailable : d.statusBusy);
+    } catch (err) {
+      console.error("Availability update failed:", err);
+      setIsAvailable(previous);
+      showToast(
+        err.message ||
+          (language === "bn"
+            ? "স্ট্যাটাস আপডেট ব্যর্থ হয়েছে।"
+            : "Failed to update availability."),
+        "error"
+      );
+    } finally {
+      setIsUpdatingAvailability(false);
+    }
+  };
+
   const handleRadiusChange = async (newVal) => {
     const previous = lastConfirmedRadius;
     const clamped = Math.min(Math.max(Number(newVal), 1), 5);
@@ -297,6 +342,18 @@ export default function ProviderHomePage() {
     );
   }
 
+  // Show loader while initializing auth or loading dashboard data
+  if (isInitializing || isLoading) {
+    return (
+      <div className="min-h-screen bg-[#F1F5F5] flex items-center justify-center p-6">
+        <div className="flex flex-col items-center gap-3 text-slate-500">
+          <Loader2 size={32} className="animate-spin text-[#00695C]" />
+          <span className="text-xs font-medium">{c.loading}</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#F1F5F5] pb-24 pt-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       {/* ============================================================== */}
@@ -308,6 +365,7 @@ export default function ProviderHomePage() {
           <div className="flex items-center gap-4 sm:gap-5">
             <div className="relative h-18 w-18 sm:h-20 sm:w-20 shrink-0">
               {dashboardData?.photo_url ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
                 <img
                   src={dashboardData.photo_url}
                   alt={dashboardData?.name || "Provider"}
@@ -349,7 +407,7 @@ export default function ProviderHomePage() {
                 )}
               </div>
 
-              <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+              <div className="mt-1 flex flex-col gap-1 text-xs text-slate-500">
                 {userMeData?.base_address && (
                   <span className="flex items-center gap-1">
                     <MapPin size={13} className="text-[#00695C]" />
@@ -364,6 +422,41 @@ export default function ProviderHomePage() {
               </div>
             </div>
           </div>
+
+          {/* Right: Availability Toggle */}
+          <button
+            type="button"
+            onClick={handleToggleAvailability}
+            disabled={isUpdatingAvailability}
+            aria-pressed={isAvailable}
+            className={`inline-flex items-center gap-3 self-start lg:self-auto rounded-2xl border px-4 py-2.5 text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${
+              isAvailable
+                ? "border-emerald-200 bg-emerald-50/80 text-[#00695C] hover:bg-emerald-100/80"
+                : "border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200/80"
+            }`}
+          >
+            {isUpdatingAvailability ? (
+              <Loader2 size={14} className="animate-spin shrink-0" />
+            ) : (
+              <span
+                className={`h-2.5 w-2.5 rounded-full shrink-0 ${
+                  isAvailable ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+                }`}
+              />
+            )}
+            <span>{isAvailable ? d.statusAvailable : d.statusBusy}</span>
+            <span
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                isAvailable ? "bg-[#00695C]" : "bg-slate-300"
+              }`}
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+                  isAvailable ? "translate-x-4" : "translate-x-1"
+                }`}
+              />
+            </span>
+          </button>
         </div>
 
         {/* ============================================================ */}
@@ -405,6 +498,7 @@ export default function ProviderHomePage() {
         ) : verificationStatus === "not_initiated" ? (
           <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-[#00695C] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
             <div className="flex items-start gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/logo.png"
                 alt="Nirbhor Logo"

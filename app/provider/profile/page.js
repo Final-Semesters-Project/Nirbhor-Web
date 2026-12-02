@@ -36,6 +36,7 @@ import {
   fetchUserProfileMe,
   fetchProviderDashboard,
   updateProviderProfile,
+  updateProviderAvailability,
   updateProviderSmartphone,
   updateProviderWorkingRadius,
   removeProviderSkill,
@@ -61,6 +62,7 @@ export default function ProviderProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isUpdatingSmartphone, setIsUpdatingSmartphone] = useState(false);
   const [isUpdatingRadius, setIsUpdatingRadius] = useState(false);
+  const [isUpdatingAvailability, setIsUpdatingAvailability] = useState(false);
 
   // User Profile & Dashboard Data
   const [userData, setUserData] = useState(null);
@@ -88,7 +90,12 @@ export default function ProviderProfilePage() {
 
   // Track initial snapshot and dirty states to only send changed fields in PATCH
   const [initialData, setInitialData] = useState(null);
+  const initialDataRef = useRef(null);
   const [isLocationDirty, setIsLocationDirty] = useState(false);
+
+  useEffect(() => {
+    initialDataRef.current = initialData;
+  }, [initialData]);
 
   // Modals
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
@@ -107,8 +114,15 @@ export default function ProviderProfilePage() {
       localStorage.removeItem("user_name");
       localStorage.removeItem("user_phone");
     }
-    const savedToken = getAccessToken();
-    setToken(savedToken);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      const savedToken = getAccessToken();
+      setToken(savedToken);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // 2. Fetch Profile from /api/v1/users/me & /api/v1/provider/dashboard
@@ -153,12 +167,19 @@ export default function ProviderProfilePage() {
     } finally {
       setIsLoading(false);
     }
-  }, [token, language]);
+  }, [token, language, showToast]);
 
   useEffect(() => {
-    if (token) {
-      loadProfileData();
-    }
+    if (!token) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        loadProfileData();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [token, loadProfileData]);
 
   // Determine localized name strictly from live authenticated user data (no stale localStorage pollution)
@@ -172,17 +193,24 @@ export default function ProviderProfilePage() {
   // Sync localized name to formData only on initial load or when live userData updates
   useEffect(() => {
     if (!userData?.name) return;
-    setFormData((prev) => {
-      // Don't overwrite if user has actively modified the name
-      if (initialData && prev.name !== initialData.name) {
-        return prev;
-      }
-      return {
-        ...prev,
-        name: userData.name,
-      };
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      setFormData((prev) => {
+        // Don't overwrite if user has actively modified the name
+        if (initialDataRef.current && prev.name !== initialDataRef.current.name) {
+          return prev;
+        }
+        return {
+          ...prev,
+          name: userData.name,
+        };
+      });
+      setInitialData((prev) => (prev ? { ...prev, name: userData.name } : null));
     });
-    setInitialData((prev) => (prev ? { ...prev, name: userData.name } : null));
+    return () => {
+      cancelled = true;
+    };
   }, [userData]);
 
   // Handle Location from Google Maps
@@ -492,6 +520,37 @@ export default function ProviderProfilePage() {
     }
   };
 
+  // Handle Toggle Availability -> PATCH /api/v1/provider/me/update_profile { is_available }
+  const handleToggleAvailability = async () => {
+    if (isUpdatingAvailability || !token) return;
+    const previous = Boolean(formData.is_available);
+    const nextVal = !previous;
+    setFormData((prev) => ({ ...prev, is_available: nextVal }));
+    setIsUpdatingAvailability(true);
+    try {
+      await updateProviderAvailability(nextVal, token, language);
+      setInitialData((prev) =>
+        prev ? { ...prev, is_available: nextVal } : prev
+      );
+      setUserData((prev) =>
+        prev ? { ...prev, is_available: nextVal } : prev
+      );
+      showToast(nextVal ? d.statusAvailable : d.statusBusy);
+    } catch (err) {
+      console.error("Availability update failed:", err);
+      setFormData((prev) => ({ ...prev, is_available: previous }));
+      showToast(
+        err.message ||
+          (language === "bn"
+            ? "স্ট্যাটাস আপডেট ব্যর্থ হয়েছে।"
+            : "Failed to update availability."),
+        "error"
+      );
+    } finally {
+      setIsUpdatingAvailability(false);
+    }
+  };
+
   // Handle Logout (clear access_token & refresh_token from storage)
   const handleLogout = () => {
     clearAuthSession();
@@ -501,7 +560,7 @@ export default function ProviderProfilePage() {
         : "Logged out successfully."
     );
     setTimeout(() => {
-      window.location.href = "/login";
+      router.push("/login");
     }, 300);
   };
 
@@ -596,6 +655,7 @@ export default function ProviderProfilePage() {
                   } bg-slate-100 ${isPhotoLocked ? "" : "cursor-pointer hover:scale-[1.02]"} transition-all duration-200 shadow-sm`}
               >
                 {photoPreview ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={photoPreview}
                     alt={getLocalizedName()}
@@ -701,6 +761,41 @@ export default function ProviderProfilePage() {
               )}
             </div>
           </div>
+
+          {/* Right: Availability Toggle */}
+          <button
+            type="button"
+            onClick={handleToggleAvailability}
+            disabled={isUpdatingAvailability}
+            aria-pressed={Boolean(formData.is_available)}
+            className={`inline-flex items-center gap-3 self-start sm:self-auto rounded-2xl border px-4 py-2.5 text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${
+              formData.is_available
+                ? "border-emerald-200 bg-emerald-50/80 text-[#00695C] hover:bg-emerald-100/80"
+                : "border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200/80"
+            }`}
+          >
+            {isUpdatingAvailability ? (
+              <Loader2 size={14} className="animate-spin shrink-0" />
+            ) : (
+              <span
+                className={`h-2.5 w-2.5 rounded-full shrink-0 ${
+                  formData.is_available ? "bg-emerald-500 animate-pulse" : "bg-slate-400"
+                }`}
+              />
+            )}
+            <span>{formData.is_available ? d.statusAvailable : d.statusBusy}</span>
+            <span
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                formData.is_available ? "bg-[#00695C]" : "bg-slate-300"
+              }`}
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+                  formData.is_available ? "translate-x-4" : "translate-x-1"
+                }`}
+              />
+            </span>
+          </button>
         </div>
       </section>
 
@@ -1048,27 +1143,23 @@ export default function ProviderProfilePage() {
               ) : null}
             </div>
 
-            {/* Action: Lock badge after approval, hide Change NID while under review (pending) */}
-            <div>
-              {verificationStatus === "approved" ? (
-                <div className="inline-flex items-center gap-1.5 rounded-xl bg-slate-100 border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-500 shadow-2xs select-none">
-                  <Lock size={14} className="text-slate-400" />
-                  <span>{language === "bn" ? "লক করা আছে" : "Locked"}</span>
+            {/* Action: hide Change NID after approval or while under review (pending) */}
+            {verificationStatus !== "approved" &&
+              verificationStatus !== "pending" &&
+              (userData?.nid_url_front || userData?.nid_url_back) && (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setIsNidModalOpen(true)}
+                    className="rounded-xl bg-[#00695C] hover:bg-[#005247] text-white px-4 py-2 text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Upload size={14} />
+                    <span>
+                      {language === "bn" ? "এনআইডি পরিবর্তন করুন" : "Change NID"}
+                    </span>
+                  </button>
                 </div>
-              ) : verificationStatus !== "pending" &&
-                (userData?.nid_url_front || userData?.nid_url_back) ? (
-                <button
-                  type="button"
-                  onClick={() => setIsNidModalOpen(true)}
-                  className="rounded-xl bg-[#00695C] hover:bg-[#005247] text-white px-4 py-2 text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Upload size={14} />
-                  <span>
-                    {language === "bn" ? "এনআইডি পরিবর্তন করুন" : "Change NID"}
-                  </span>
-                </button>
-              ) : null}
-            </div>
+              )}
           </div>
 
           {/* Rejection notice if rejected */}
@@ -1101,6 +1192,7 @@ export default function ProviderProfilePage() {
                 </div>
                 <div className="h-44 sm:h-48 w-full rounded-xl overflow-hidden bg-white border border-slate-200 flex items-center justify-center p-1.5 shadow-2xs">
                   {userData.nid_url_front ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={userData.nid_url_front}
                       alt="NID Front"
@@ -1130,6 +1222,7 @@ export default function ProviderProfilePage() {
                 </div>
                 <div className="h-44 sm:h-48 w-full rounded-xl overflow-hidden bg-white border border-slate-200 flex items-center justify-center p-1.5 shadow-2xs">
                   {userData.nid_url_back ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={userData.nid_url_back}
                       alt="NID Back"
@@ -1147,6 +1240,7 @@ export default function ProviderProfilePage() {
             <div className="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-2xl shadow-xs border border-slate-200">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/images/logo.png"
                     alt="Nirbhor Logo"
