@@ -783,6 +783,14 @@ export default function AuthScreen({ defaultMode = "register" }) {
                     {/* Step 2 Chip */}
                     <button
                       type="button"
+                      disabled={
+                        !(
+                          regData.name_en &&
+                          regData.name_bn &&
+                          regData.phone &&
+                          regData.password.length >= 8
+                        )
+                      }
                       onClick={() => {
                         if (
                           regData.name_en &&
@@ -798,7 +806,12 @@ export default function AuthScreen({ defaultMode = "register" }) {
                         ? "text-[#00695C] font-extrabold cursor-pointer"
                         : registerStep > 2
                           ? "text-emerald-700 font-bold cursor-pointer"
-                          : "text-slate-400 font-semibold"
+                          : regData.name_en &&
+                              regData.name_bn &&
+                              regData.phone &&
+                              regData.password.length >= 8
+                            ? "text-slate-400 font-semibold cursor-pointer"
+                            : "text-slate-400 font-semibold cursor-default disabled:cursor-default"
                         }`}
                     >
                       <span
@@ -1510,7 +1523,7 @@ export default function AuthScreen({ defaultMode = "register" }) {
                         <button
                           type="submit"
                           disabled={loading}
-                          className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-[#00695C] hover:bg-[#00574C] py-3.5 px-6 text-sm sm:text-base font-bold text-white shadow-lg shadow-[#00695C]/25 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                          className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-[#00695C] hover:bg-[#00574C] py-3.5 px-6 text-sm sm:text-base font-bold text-white shadow-lg shadow-[#00695C]/25 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
                         >
                           {loading ? (
                             <span className="flex items-center gap-2">
@@ -1624,7 +1637,7 @@ export default function AuthScreen({ defaultMode = "register" }) {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#00695C] hover:bg-[#00574C] py-3.5 px-6 text-sm sm:text-base font-bold text-white shadow-lg shadow-[#00695C]/25 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+                      className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#00695C] hover:bg-[#00574C] py-3.5 px-6 text-sm sm:text-base font-bold text-white shadow-lg shadow-[#00695C]/25 transition-all active:scale-[0.99] disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
                     >
                       {loading ? (
                         <span className="flex items-center gap-2">

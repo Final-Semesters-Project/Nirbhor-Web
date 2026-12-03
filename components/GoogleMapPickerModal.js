@@ -413,7 +413,7 @@ export default function GoogleMapPickerModal({
             type="button"
             onClick={handleGPSDetect}
             disabled={isLocating}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 text-[#00695C] hover:bg-emerald-100 text-xs font-bold border border-emerald-200 transition-all cursor-pointer whitespace-nowrap shrink-0 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 text-[#00695C] hover:bg-emerald-100 text-xs font-bold border border-emerald-200 transition-all cursor-pointer disabled:cursor-not-allowed whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <Navigation className={`w-3.5 h-3.5 ${isLocating ? "animate-spin" : ""}`} />
             <span>

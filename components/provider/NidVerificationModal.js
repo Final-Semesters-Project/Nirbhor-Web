@@ -254,7 +254,7 @@ export default function NidVerificationModal({
           <button
             onClick={onClose}
             disabled={isSubmitting}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors disabled:opacity-50"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={18} />
           </button>
@@ -337,7 +337,7 @@ export default function NidVerificationModal({
                     type="button"
                     onClick={clearFront}
                     disabled={isSubmitting}
-                    className="text-red-500 hover:text-red-700 flex items-center gap-1 text-[11px] font-medium cursor-pointer"
+                    className="text-red-500 hover:text-red-700 flex items-center gap-1 text-[11px] font-medium cursor-pointer disabled:cursor-not-allowed"
                   >
                     <Trash2 size={12} /> {d.clearPhoto}
                   </button>
@@ -381,7 +381,7 @@ export default function NidVerificationModal({
                         type="button"
                         onClick={() => frontInputRef.current?.click()}
                         disabled={isSubmitting}
-                        className="mt-2 text-xs font-bold text-[#00695C] hover:underline cursor-pointer"
+                        className="mt-2 text-xs font-bold text-[#00695C] hover:underline cursor-pointer disabled:cursor-not-allowed"
                       >
                         {d.changePhoto}
                       </button>
@@ -417,7 +417,7 @@ export default function NidVerificationModal({
                     type="button"
                     onClick={clearBack}
                     disabled={isSubmitting}
-                    className="text-red-500 hover:text-red-700 flex items-center gap-1 text-[11px] font-medium cursor-pointer"
+                    className="text-red-500 hover:text-red-700 flex items-center gap-1 text-[11px] font-medium cursor-pointer disabled:cursor-not-allowed"
                   >
                     <Trash2 size={12} /> {d.clearPhoto}
                   </button>
@@ -461,7 +461,7 @@ export default function NidVerificationModal({
                         type="button"
                         onClick={() => backInputRef.current?.click()}
                         disabled={isSubmitting}
-                        className="mt-2 text-xs font-bold text-[#00695C] hover:underline cursor-pointer"
+                        className="mt-2 text-xs font-bold text-[#00695C] hover:underline cursor-pointer disabled:cursor-not-allowed"
                       >
                         {d.changePhoto}
                       </button>
@@ -525,7 +525,7 @@ export default function NidVerificationModal({
             type="button"
             onClick={onClose}
             disabled={isSubmitting}
-            className="rounded-xl px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors disabled:opacity-50 cursor-pointer"
+            className="rounded-xl px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
           >
             {isLocked ? (language === "bn" ? "বন্ধ করুন" : "Close") : c.cancel}
           </button>
@@ -551,7 +551,7 @@ export default function NidVerificationModal({
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="flex items-center gap-2 rounded-xl bg-[#00695C] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-[#00695C]/25 hover:bg-[#005247] transition-all disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-2 rounded-xl bg-[#00695C] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-[#00695C]/25 hover:bg-[#005247] transition-all disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>

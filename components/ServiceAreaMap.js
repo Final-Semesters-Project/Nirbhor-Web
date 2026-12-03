@@ -168,14 +168,14 @@ export default function ServiceAreaMap({
         <div className="absolute top-2.5 right-2.5 z-20 flex flex-col gap-1">
           <button
             onClick={() => setZoomLevel((z) => Math.min(1.4, z + 0.15))}
-            className="flex h-6 w-6 items-center justify-center rounded bg-slate-800/90 text-slate-200 hover:bg-slate-700 border border-slate-700 text-xs"
+            className="flex h-6 w-6 items-center justify-center rounded bg-slate-800/90 text-slate-200 hover:bg-slate-700 border border-slate-700 text-xs cursor-pointer"
             title="Zoom In"
           >
             <ZoomIn size={12} />
           </button>
           <button
             onClick={() => setZoomLevel((z) => Math.max(0.7, z - 0.15))}
-            className="flex h-6 w-6 items-center justify-center rounded bg-slate-800/90 text-slate-200 hover:bg-slate-700 border border-slate-700 text-xs"
+            className="flex h-6 w-6 items-center justify-center rounded bg-slate-800/90 text-slate-200 hover:bg-slate-700 border border-slate-700 text-xs cursor-pointer"
             title="Zoom Out"
           >
             <ZoomOut size={12} />
@@ -218,7 +218,7 @@ export default function ServiceAreaMap({
             <div className="mt-3 flex justify-end">
               <button
                 onClick={() => setIsEditing(false)}
-                className="flex items-center gap-1 rounded-lg bg-[#00695C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#00574C]"
+                className="flex items-center gap-1 rounded-lg bg-[#00695C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#00574C] cursor-pointer"
               >
                 <Check size={13} />
                 <span>Confirm & Save / নিশ্চিত করুন</span>
@@ -233,7 +233,7 @@ export default function ServiceAreaMap({
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="flex items-center gap-1.5 text-xs font-semibold text-[#00695C] hover:text-[#004D40] hover:underline transition-colors"
+              className="flex items-center gap-1.5 text-xs font-semibold text-[#00695C] hover:text-[#004D40] hover:underline transition-colors cursor-pointer"
             >
               <Sliders size={13} />
               <span>Change Range / এলাকা পরিবর্তন করুন</span>

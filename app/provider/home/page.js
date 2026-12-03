@@ -436,7 +436,7 @@ export default function ProviderHomePage() {
             onClick={handleToggleAvailability}
             disabled={isUpdatingAvailability}
             aria-pressed={isAvailable}
-            className={`inline-flex items-center gap-3 self-start lg:self-auto rounded-2xl border px-4 py-2.5 text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${
+            className={`inline-flex items-center gap-3 self-start lg:self-auto rounded-2xl border px-4 py-2.5 text-xs font-bold transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
               isAvailable
                 ? "border-emerald-200 bg-emerald-50/80 text-[#00695C] hover:bg-emerald-100/80"
                 : "border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200/80"
@@ -486,7 +486,7 @@ export default function ProviderHomePage() {
             <button
               type="button"
               onClick={() => setIsNidModalOpen(true)}
-              className="shrink-0 self-start sm:self-auto rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-red-700 transition-colors flex items-center gap-1.5"
+              className="shrink-0 self-start sm:self-auto rounded-xl bg-red-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-red-700 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Upload size={14} />
               <span>{d.reuploadNidBtn}</span>
@@ -521,7 +521,7 @@ export default function ProviderHomePage() {
             <button
               type="button"
               onClick={() => setIsNidModalOpen(true)}
-              className="shrink-0 self-start sm:self-auto rounded-xl bg-[#00695C] px-4 py-2 text-xs font-bold text-white shadow-md shadow-[#00695C]/20 hover:bg-[#005247] transition-all flex items-center gap-1.5"
+              className="shrink-0 self-start sm:self-auto rounded-xl bg-[#00695C] px-4 py-2 text-xs font-bold text-white shadow-md shadow-[#00695C]/20 hover:bg-[#005247] transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <Upload size={14} />
               <span>{d.uploadNidBtn}</span>
@@ -594,7 +594,7 @@ export default function ProviderHomePage() {
             value={workRadius}
             disabled={isUpdatingRadius}
             onChange={(e) => handleRadiusChange(e.target.value)}
-            className="w-full accent-[#00695C] cursor-pointer"
+            className="w-full accent-[#00695C] cursor-pointer disabled:cursor-not-allowed"
           />
 
           <div className="flex justify-between text-[11px] text-slate-400 font-medium">
@@ -641,7 +641,7 @@ export default function ProviderHomePage() {
           <button
             type="button"
             onClick={() => setIsSkillsModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-[#00695C] border border-emerald-200 hover:bg-[#00695C] hover:text-white transition-all shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-[#00695C] border border-emerald-200 hover:bg-[#00695C] hover:text-white transition-all shadow-sm cursor-pointer"
           >
             <Plus size={14} />
             <span>{d.addSkill}</span>
@@ -661,7 +661,7 @@ export default function ProviderHomePage() {
                   type="button"
                   onClick={() => handleRemoveSkill(skill.id)}
                   title={c.cancel}
-                  className="text-slate-400 hover:text-red-500 transition-colors"
+                  className="text-slate-400 hover:text-red-500 transition-colors cursor-pointer"
                 >
                   <X size={14} />
                 </button>
@@ -683,7 +683,7 @@ export default function ProviderHomePage() {
             <button
               type="button"
               onClick={() => setActiveTab("active")}
-              className={`rounded-2xl px-4 py-2 text-xs font-bold transition-all ${
+              className={`rounded-2xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "active"
                   ? "bg-[#00695C] text-white shadow-md shadow-[#00695C]/20"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -694,7 +694,7 @@ export default function ProviderHomePage() {
             <button
               type="button"
               onClick={() => setActiveTab("completed")}
-              className={`rounded-2xl px-4 py-2 text-xs font-bold transition-all ${
+              className={`rounded-2xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
                 activeTab === "completed"
                   ? "bg-[#00695C] text-white shadow-md shadow-[#00695C]/20"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -761,7 +761,7 @@ export default function ProviderHomePage() {
                         e.stopPropagation();
                         openBookingDetail(b.booking_id);
                       }}
-                      className="self-start sm:self-auto rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors flex items-center gap-1"
+                      className="self-start sm:self-auto rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors flex items-center gap-1 cursor-pointer"
                     >
                       <span>{d.viewDetails}</span>
                       <ChevronRight size={14} />
@@ -776,7 +776,7 @@ export default function ProviderHomePage() {
                       type="button"
                       onClick={() => loadActiveBookings(activePage + 1, true)}
                       disabled={isLoadingMoreActive}
-                      className="rounded-xl border border-slate-200 bg-white px-5 py-2 text-xs font-bold text-[#00695C] hover:bg-slate-50 transition-all shadow-sm disabled:opacity-50"
+                      className="rounded-xl border border-slate-200 bg-white px-5 py-2 text-xs font-bold text-[#00695C] hover:bg-slate-50 transition-all shadow-sm cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {isLoadingMoreActive ? c.loading : d.loadMoreBtn}
                     </button>
@@ -839,7 +839,7 @@ export default function ProviderHomePage() {
                         e.stopPropagation();
                         openBookingDetail(b.booking_id);
                       }}
-                      className="self-start sm:self-auto rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors flex items-center gap-1"
+                      className="self-start sm:self-auto rounded-xl bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors flex items-center gap-1 cursor-pointer"
                     >
                       <span>{d.viewDetails}</span>
                       <ChevronRight size={14} />

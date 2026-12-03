@@ -149,7 +149,7 @@ export default function AddSkillsModal({
           <button
             onClick={onClose}
             disabled={isSubmitting}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors disabled:opacity-50"
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={18} />
           </button>
@@ -188,7 +188,7 @@ export default function AddSkillsModal({
                     <button
                       type="button"
                       onClick={() => toggleCategory(cat.id)}
-                      className="flex w-full items-center justify-between p-4 text-left hover:bg-slate-50 transition-colors"
+                      className="flex w-full items-center justify-between p-4 text-left hover:bg-slate-50 transition-colors cursor-pointer"
                     >
                       <div className="flex items-center gap-3">
                         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-[#00695C]">
@@ -238,8 +238,8 @@ export default function AddSkillsModal({
                                     isAlreadyAdded
                                       ? "bg-slate-100/70 border border-slate-200 text-slate-400 cursor-not-allowed"
                                       : isSelected
-                                      ? "bg-[#00695C] border border-[#00695C] text-white shadow-sm"
-                                      : "bg-white border border-slate-200 hover:border-emerald-300 text-slate-800"
+                                      ? "bg-[#00695C] border border-[#00695C] text-white shadow-sm cursor-pointer disabled:cursor-not-allowed"
+                                      : "bg-white border border-slate-200 hover:border-emerald-300 text-slate-800 cursor-pointer disabled:cursor-not-allowed"
                                   }`}
                                 >
                                   <span className="text-xs font-semibold">
@@ -290,7 +290,7 @@ export default function AddSkillsModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-xl px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors disabled:opacity-50"
+              className="rounded-xl px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
               {c.cancel}
             </button>
@@ -298,7 +298,7 @@ export default function AddSkillsModal({
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting || selectedSkillIds.length === 0}
-              className="flex items-center gap-2 rounded-xl bg-[#00695C] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-[#00695C]/25 hover:bg-[#005247] transition-all disabled:opacity-50"
+              className="flex items-center gap-2 rounded-xl bg-[#00695C] px-6 py-2.5 text-xs font-bold text-white shadow-md shadow-[#00695C]/25 hover:bg-[#005247] transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

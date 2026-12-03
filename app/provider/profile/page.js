@@ -489,7 +489,6 @@ export default function ProviderProfilePage() {
     setIsSaving(true);
 
     try {
-      console.log("PATCH /provider/me/update_profile delta payload:", payload);
       const res = await updateProviderProfile(payload, token, language);
       const successMsg =
         res?.message ||
@@ -682,7 +681,7 @@ export default function ProviderProfilePage() {
                 className={`relative h-20 w-20 sm:h-24 sm:w-24 rounded-2xl overflow-hidden border-2 ${uploadedPhotoUrl
                   ? "border-amber-400 ring-4 ring-amber-100"
                   : "border-emerald-600/30 shadow-md"
-                  } bg-slate-100 ${isPhotoLocked ? "" : "cursor-pointer hover:scale-[1.02]"} transition-all duration-200 shadow-sm`}
+                  } bg-slate-100 ${isPhotoLocked || isUploadingPhoto ? "cursor-default" : "cursor-pointer hover:scale-[1.02]"} transition-all duration-200 shadow-sm`}
               >
                 {photoPreview ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
@@ -723,7 +722,7 @@ export default function ProviderProfilePage() {
                     fileInputRef.current?.click();
                   }}
                   title={language === "bn" ? "ছবি নির্বাচন করুন" : "Pick new photo"}
-                  className="absolute -bottom-1 -left-1 flex h-7 w-7 items-center justify-center rounded-xl bg-white text-slate-700 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-[#00695C] transition-all cursor-pointer z-20"
+                  className="absolute -bottom-1 -left-1 flex h-7 w-7 items-center justify-center rounded-xl bg-white text-slate-700 shadow-md border border-slate-200 hover:bg-slate-50 hover:text-[#00695C] transition-all cursor-pointer disabled:cursor-not-allowed z-20"
                 >
                   <Camera size={14} className="text-[#00695C]" />
                 </button>
@@ -794,7 +793,7 @@ export default function ProviderProfilePage() {
             onClick={handleToggleAvailability}
             disabled={isUpdatingAvailability}
             aria-pressed={Boolean(formData.is_available)}
-            className={`inline-flex items-center gap-3 self-start sm:self-auto rounded-2xl border px-4 py-2.5 text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${
+            className={`inline-flex items-center gap-3 self-start sm:self-auto rounded-2xl border px-4 py-2.5 text-xs font-bold transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
               formData.is_available
                 ? "border-emerald-200 bg-emerald-50/80 text-[#00695C] hover:bg-emerald-100/80"
                 : "border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200/80"
@@ -1063,7 +1062,7 @@ export default function ProviderProfilePage() {
                 type="button"
                 disabled={isUpdatingSmartphone}
                 onClick={() => handleSmartphoneChange(true)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${formData.has_smartphone
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${formData.has_smartphone
                   ? "bg-[#00695C] text-white shadow-xs"
                   : "bg-white border border-slate-200 text-slate-600"
                   }`}
@@ -1074,7 +1073,7 @@ export default function ProviderProfilePage() {
                 type="button"
                 disabled={isUpdatingSmartphone}
                 onClick={() => handleSmartphoneChange(false)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-60 ${!formData.has_smartphone
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${!formData.has_smartphone
                   ? "bg-[#00695C] text-white shadow-xs"
                   : "bg-white border border-slate-200 text-slate-600"
                   }`}
@@ -1106,7 +1105,7 @@ export default function ProviderProfilePage() {
               value={formData.working_radius_km}
               disabled={isUpdatingRadius}
               onChange={(e) => handleRadiusChange(e.target.value)}
-              className="w-full accent-[#00695C] cursor-pointer disabled:opacity-60"
+              className="w-full accent-[#00695C] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
             />
 
             <div className="flex justify-between text-[11px] text-slate-400 font-medium">
@@ -1122,7 +1121,7 @@ export default function ProviderProfilePage() {
           <button
             type="submit"
             disabled={isSaving}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-[#00695C] px-8 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#00695C]/25 hover:bg-[#005247] transition-all cursor-pointer disabled:opacity-50"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-[#00695C] px-8 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#00695C]/25 hover:bg-[#005247] transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSaving ? (
               <>
@@ -1313,7 +1312,7 @@ export default function ProviderProfilePage() {
             <button
               type="button"
               onClick={() => setIsSkillsModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-[#00695C] border border-emerald-200 hover:bg-[#00695C] hover:text-white transition-all shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3.5 py-1.5 text-xs font-bold text-[#00695C] border border-emerald-200 hover:bg-[#00695C] hover:text-white transition-all shadow-xs cursor-pointer"
             >
               <Plus size={14} />
               <span>{d.addSkill}</span>
@@ -1410,14 +1409,14 @@ export default function ProviderProfilePage() {
               <button
                 type="button"
                 onClick={() => setShowLogoutConfirm(false)}
-                className="w-1/2 rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-200 transition-colors"
+                className="w-1/2 rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
               >
                 {c.cancel}
               </button>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-1/2 rounded-xl bg-red-600 py-2.5 text-xs font-bold text-white hover:bg-red-700 transition-colors shadow-md shadow-red-600/20"
+                className="w-1/2 rounded-xl bg-red-600 py-2.5 text-xs font-bold text-white hover:bg-red-700 transition-colors shadow-md shadow-red-600/20 cursor-pointer"
               >
                 {p.logoutBtn}
               </button>

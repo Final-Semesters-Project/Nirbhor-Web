@@ -392,7 +392,7 @@ export default function ProviderSetupPage() {
                   Our verification team is available 24/7 to assist with NID
                   scanning. Contact support if you face any issues.
                 </p>
-                <p className="mt-2 text-[11px] font-semibold text-[#00695C] hover:underline cursor-pointer">
+                <p className="mt-2 text-[11px] font-semibold text-[#00695C]">
                   Hotline: 16222 • help@nirbhor.com
                 </p>
               </div>
@@ -423,7 +423,7 @@ export default function ProviderSetupPage() {
               type="button"
               onClick={handleSaveDraft}
               disabled={saving}
-              className="flex-1 sm:flex-initial rounded-xl border border-[#00695C] bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-[#00695C] hover:bg-emerald-50 transition-all cursor-pointer"
+              className="flex-1 sm:flex-initial rounded-xl border border-[#00695C] bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-[#00695C] hover:bg-emerald-50 transition-all cursor-pointer disabled:cursor-not-allowed"
             >
               Save Draft / খসড়া হিসেবে সংরক্ষণ
             </button>
@@ -432,7 +432,7 @@ export default function ProviderSetupPage() {
               type="button"
               onClick={handleSaveAndContinue}
               disabled={saving}
-              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 rounded-xl bg-[#00695C] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#00695C]/20 hover:bg-[#00574C] transition-all cursor-pointer"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 rounded-xl bg-[#00695C] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-[#00695C]/20 hover:bg-[#00574C] transition-all cursor-pointer disabled:cursor-not-allowed"
             >
               <span>Save & Continue / সংরক্ষণ এবং এগিয়ে যান</span>
               <ArrowRight size={15} />
