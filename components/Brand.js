@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/lib/LanguageContext";
-import { getAccessToken } from "@/lib/auth";
+import { getAccessToken, restoreAuthSession, isTokenExpired } from "@/lib/auth";
 
 export default function Brand({
   compact = false,
@@ -16,16 +16,24 @@ export default function Brand({
   const [targetHref, setTargetHref] = useState(href);
 
   useEffect(() => {
-    if (href === "/") {
-      const token = getAccessToken();
-      if (token) {
-        setTargetHref("/provider/home");
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      if (href === "/") {
+        restoreAuthSession();
+        const token = getAccessToken();
+        if (token && !isTokenExpired(token)) {
+          setTargetHref("/provider/home");
+        } else {
+          setTargetHref("/");
+        }
       } else {
-        setTargetHref("/");
+        setTargetHref(href);
       }
-    } else {
-      setTargetHref(href);
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [href]);
 
   const content = (
@@ -36,6 +44,7 @@ export default function Brand({
           inverted ? "ring-1 ring-white/20" : "border border-emerald-700/20"
         }`}
       >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/images/logo.png"
           alt="Nirbhor Logo"

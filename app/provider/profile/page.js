@@ -44,6 +44,7 @@ import {
   getAccessToken,
   clearAuthSession,
 } from "@/lib/api";
+import { restoreAuthSession, isTokenExpired } from "@/lib/auth";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useToast } from "@/lib/ToastContext";
 import GoogleMapPickerModal from "@/components/GoogleMapPickerModal";
@@ -73,7 +74,6 @@ export default function ProviderProfilePage() {
   const [uploadedPhotoUrl, setUploadedPhotoUrl] = useState("");
   const [uploadedPhotoPublicId, setUploadedPhotoPublicId] = useState("");
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
-  const [savingStatusText, setSavingStatusText] = useState("");
   const fileInputRef = useRef(null);
 
   // Editable Form Fields
@@ -117,8 +117,18 @@ export default function ProviderProfilePage() {
     let active = true;
     Promise.resolve().then(() => {
       if (!active) return;
+      restoreAuthSession();
       const savedToken = getAccessToken();
-      setToken(savedToken);
+      if (savedToken && isTokenExpired(savedToken)) {
+        clearAuthSession();
+        setToken(null);
+        setIsLoading(false);
+      } else {
+        setToken(savedToken);
+        if (!savedToken) {
+          setIsLoading(false);
+        }
+      }
     });
     return () => {
       active = false;
@@ -232,11 +242,6 @@ export default function ProviderProfilePage() {
 
   // Handle Profile Photo Selection & Instant Cloudinary Upload
   const handlePhotoChange = async (e) => {
-    const currentVerificationStatus = userData?.verification_status || "not_initiated";
-    if (currentVerificationStatus === "approved") {
-      return;
-    }
-
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -260,17 +265,31 @@ export default function ProviderProfilePage() {
       return;
     }
 
-    // Set immediate preview
-    const localUrl = URL.createObjectURL(file);
-    setPhotoPreview(localUrl);
     setIsUploadingPhoto(true);
-    setSavingStatusText(
-      language === "bn"
-        ? "ছবি ক্লাউডিনারিতে আপলোড হচ্ছে..."
-        : "Uploading profile photo to Cloudinary..."
-    );
 
     try {
+      // Check latest verification status from backend before uploading to Cloudinary
+      const latestMe = token ? await fetchUserProfileMe(token, language) : userData;
+      if (latestMe) {
+        setUserData(latestMe);
+      }
+      const latestVerificationStatus =
+        latestMe?.verification_status || userData?.verification_status || "not_initiated";
+
+      if (latestVerificationStatus === "approved" || latestVerificationStatus === "pending") {
+        showToast(
+          language === "bn"
+            ? "যাচাইকরণ লক হয়েছে। আপডেট করা যায়নি।"
+            : "Verification is locked. Can not update.",
+          "error"
+        );
+        return;
+      }
+
+      // Set immediate preview only after backend status check passes
+      const localUrl = URL.createObjectURL(file);
+      setPhotoPreview(localUrl);
+
       const uploadRes = await uploadProfilePhotoToCloudinary(file);
       if (uploadRes?.secure_url) {
         setUploadedPhotoUrl(uploadRes.secure_url);
@@ -298,7 +317,6 @@ export default function ProviderProfilePage() {
       setUploadedPhotoPublicId("");
     } finally {
       setIsUploadingPhoto(false);
-      setSavingStatusText("");
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -593,6 +611,18 @@ export default function ProviderProfilePage() {
     );
   }
 
+  // Show loader while profile data is loading
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#F1F5F5] flex items-center justify-center p-6">
+        <div className="flex flex-col items-center gap-3 text-slate-500">
+          <Loader2 size={32} className="animate-spin text-[#00695C]" />
+          <span className="text-xs font-medium">{c.loading}</span>
+        </div>
+      </div>
+    );
+  }
+
   const verificationStatus = userData?.verification_status || "not_initiated";
   const verificationLevel = userData?.verification_level || "basic";
   // Match backend rule: profile photo is only locked once verification is approved
@@ -670,11 +700,7 @@ export default function ProviderProfilePage() {
                 {/* Uploading Spinner Overlay */}
                 {isUploadingPhoto ? (
                   <div className="absolute inset-0 bg-slate-900/75 backdrop-blur-xs flex flex-col items-center justify-center text-white z-20">
-                    <Loader2 size={22} className="animate-spin text-white mb-1" />
-                    <span className="text-[10px] font-bold text-center px-1 leading-tight">
-                      {savingStatusText ||
-                        (language === "bn" ? "আপলোড হচ্ছে..." : "Uploading...")}
-                    </span>
+                    <Loader2 size={22} className="animate-spin text-white" />
                   </div>
                 ) : !isPhotoLocked ? (
                   /* Hover overlay on desktop */
@@ -739,8 +765,8 @@ export default function ProviderProfilePage() {
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
                   <span>
                     {language === "bn"
-                      ? "নতুন ছবি ক্লাউডিনারিতে আপলোড হয়েছে। প্রোফাইল আপডেট করতে নিচে 'পরিবর্তন সংরক্ষণ করুন' বাটনে চাপ দিন।"
-                      : "Photo uploaded to Cloudinary! Click 'Save Changes' below to update profile."}
+                      ? "নতুন ছবি আপলোড হয়েছে। প্রোফাইল আপডেট করতে নিচে 'পরিবর্তন সংরক্ষণ করুন' বাটনে চাপ দিন।"
+                      : "Photo uploaded! Click 'Save Changes' below to update profile."}
                   </span>
                 </div>
               )}

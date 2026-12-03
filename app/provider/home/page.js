@@ -43,6 +43,7 @@ import {
   getAccessToken,
   clearAuthSession,
 } from "@/lib/api";
+import { restoreAuthSession, isTokenExpired } from "@/lib/auth";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useToast } from "@/lib/ToastContext";
 import NidVerificationModal from "@/components/provider/NidVerificationModal";
@@ -100,8 +101,14 @@ export default function ProviderHomePage() {
     let active = true;
     Promise.resolve().then(() => {
       if (!active) return;
+      restoreAuthSession();
       const savedToken = getAccessToken();
-      setToken(savedToken);
+      if (savedToken && isTokenExpired(savedToken)) {
+        clearAuthSession();
+        setToken(null);
+      } else {
+        setToken(savedToken);
+      }
       setIsInitializing(false);
     });
     return () => {

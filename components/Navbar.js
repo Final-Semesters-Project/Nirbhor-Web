@@ -7,7 +7,7 @@ import { User } from "lucide-react";
 import Brand from "@/components/Brand";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useLanguage } from "@/lib/LanguageContext";
-import { getAccessToken } from "@/lib/auth";
+import { getAccessToken, restoreAuthSession, isTokenExpired } from "@/lib/auth";
 
 export default function Navbar() {
   const { t, language } = useLanguage();
@@ -15,7 +15,16 @@ export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    setIsLoggedIn(Boolean(getAccessToken()));
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      restoreAuthSession();
+      const token = getAccessToken();
+      setIsLoggedIn(Boolean(token && !isTokenExpired(token)));
+    });
+    return () => {
+      active = false;
+    };
   }, [pathname]);
 
   const brandHref = isLoggedIn || pathname.startsWith("/provider") ? "/provider/home" : "/";

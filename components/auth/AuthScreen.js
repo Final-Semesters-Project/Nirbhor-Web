@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -28,10 +28,18 @@ import {
   Users,
   Award,
   X,
+  Loader2,
 } from "lucide-react";
 import { useLanguage } from "@/lib/LanguageContext";
 import { useToast } from "@/lib/ToastContext";
-import { saveAuthSession } from "@/lib/auth";
+import {
+  saveAuthSession,
+  restoreAuthSession,
+  getAccessToken,
+  isTokenExpired,
+  getUserRole,
+  clearAuthSession,
+} from "@/lib/auth";
 import {
   registerProviderAccount,
   loginUser,
@@ -51,6 +59,30 @@ export default function AuthScreen({ defaultMode = "register" }) {
 
   // Tab mode: 'register' or 'login'
   const [mode, setMode] = useState(defaultMode);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
+
+  // Restore session from localStorage & keep logged-in user on dashboard across tab/browser close
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      restoreAuthSession();
+      const savedToken = getAccessToken();
+      if (savedToken && !isTokenExpired(savedToken)) {
+        const role = getUserRole();
+        if (!role || role === "provider") {
+          router.replace("/provider/home");
+          return;
+        }
+      } else if (savedToken && isTokenExpired(savedToken)) {
+        clearAuthSession();
+      }
+      setIsCheckingSession(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   // 3-Step Wizard Navigation:
   // Step 1: Personal & Account Info
@@ -79,10 +111,17 @@ export default function AuthScreen({ defaultMode = "register" }) {
 
   // Keep preferred_lang in sync when global language changes
   useEffect(() => {
-    setRegData((prev) => ({
-      ...prev,
-      preferred_lang: language,
-    }));
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      setRegData((prev) => ({
+        ...prev,
+        preferred_lang: language,
+      }));
+    });
+    return () => {
+      active = false;
+    };
   }, [language]);
 
   // ==========================================
@@ -93,6 +132,25 @@ export default function AuthScreen({ defaultMode = "register" }) {
   const [categorySkills, setCategorySkills] = useState(FALLBACK_SKILLS_BY_CATEGORY);
   const [loadingSkillsMap, setLoadingSkillsMap] = useState({});
   const [expandedCategoryIds, setExpandedCategoryIds] = useState([]); // collapsed by default
+
+  // Load skills for a specific category
+  const loadSkillsForCategory = useCallback(
+    async (catId, currentLang = language) => {
+      setLoadingSkillsMap((prev) => ({ ...prev, [catId]: true }));
+      try {
+        const skills = await fetchSkillsByCategory(catId, currentLang);
+        setCategorySkills((prev) => ({
+          ...prev,
+          [catId]: skills,
+        }));
+      } catch (err) {
+        console.warn(`Failed loading skills for category ${catId}:`, err);
+      } finally {
+        setLoadingSkillsMap((prev) => ({ ...prev, [catId]: false }));
+      }
+    },
+    [language]
+  );
 
   // Load categories and initial skills from backend API
   useEffect(() => {
@@ -121,23 +179,7 @@ export default function AuthScreen({ defaultMode = "register" }) {
     return () => {
       isCancelled = true;
     };
-  }, [language]);
-
-  // Load skills for a specific category
-  const loadSkillsForCategory = async (catId, currentLang = language) => {
-    setLoadingSkillsMap((prev) => ({ ...prev, [catId]: true }));
-    try {
-      const skills = await fetchSkillsByCategory(catId, currentLang);
-      setCategorySkills((prev) => ({
-        ...prev,
-        [catId]: skills,
-      }));
-    } catch (err) {
-      console.warn(`Failed loading skills for category ${catId}:`, err);
-    } finally {
-      setLoadingSkillsMap((prev) => ({ ...prev, [catId]: false }));
-    }
-  };
+  }, [language, loadSkillsForCategory]);
 
   // Toggle category open/collapse
   const toggleCategory = (catId) => {
@@ -535,6 +577,19 @@ export default function AuthScreen({ defaultMode = "register" }) {
     ((regData.working_radius_km - 1) / (5 - 1)) * 100
   );
 
+  if (isCheckingSession) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center p-6">
+        <div className="flex flex-col items-center gap-3 text-slate-500">
+          <Loader2 size={32} className="animate-spin text-[#00695C]" />
+          <span className="text-xs font-medium">
+            {t.common?.loading || (isBn ? "লোড হচ্ছে..." : "Loading...")}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="py-6 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex items-center justify-center">
       {/* Enterprise Shell Card */}
@@ -557,6 +612,7 @@ export default function AuthScreen({ defaultMode = "register" }) {
           <div className="relative z-10">
             {/* Project Logo & Branding */}
             <div className="mb-6 flex items-center gap-3.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/logo.png"
                 alt="Nirbhor Logo"
